@@ -1,0 +1,46 @@
+{{define "content"}}
+{{template "resepTabs" "komponen"}}
+{{with .Data.K}}
+<div class="d-flex flex-wrap gap-2 mb-3"><a class="btn btn-outline-brand btn-sm" href="/komponen">← Daftar komponen</a>
+  <form method="post" action="/komponen/{{.ID}}/hapus" class="m-0" data-confirm="Hapus komponen ini?"><input type="hidden" name="_csrf" value="{{$.CSRF}}"><button class="btn btn-outline-danger btn-sm">Hapus komponen</button></form></div>
+<div class="row g-3">
+ <div class="col-xl-6">
+  <div class="panel mb-3"><h5>Data Komponen <span class="badge-s b-info">versi resep v{{.Versi}}</span></h5>
+   <form method="post" action="/komponen/{{.ID}}/ubah" class="row g-2"><input type="hidden" name="_csrf" value="{{$.CSRF}}">
+    <div class="col-4"><label class="form-label small mb-0">Kode</label><input class="form-control form-control-sm" name="kode" value="{{.Kode}}" required></div>
+    <div class="col-8"><label class="form-label small mb-0">Nama</label><input class="form-control form-control-sm" name="nama" value="{{.Nama}}" required></div>
+    <div class="col-4"><label class="form-label small mb-0">Basis hasil</label><input class="form-control form-control-sm" name="yield" value="{{.Yield}}" inputmode="decimal" required></div>
+    <div class="col-4"><label class="form-label small mb-0">Satuan hasil</label><select class="form-select form-select-sm" name="satuan_hasil">{{range $.Data.Units}}<option {{sel .Kode $.Data.K.SatuanHasil}}>{{.Kode}}</option>{{end}}</select></div>
+    <div class="col-4 d-flex align-items-end"><div class="form-check"><input class="form-check-input" type="checkbox" name="aktif" value="1" id="ka" {{chk .Aktif}}><label class="form-check-label small" for="ka">Aktif</label></div></div>
+    <div class="col-12"><input class="form-control form-control-sm" name="catatan" value="{{.Cat}}" placeholder="Catatan" maxlength="255"></div>
+    <div class="col-12"><button class="btn btn-brand btn-sm">Simpan Data Komponen</button></div>
+   </form>
+   {{if .DipakaiO}}<div class="mt-3 small"><strong>Dipakai oleh:</strong><ul class="mb-0">{{range .DipakaiO}}<li>{{.}}</li>{{end}}</ul></div>{{end}}
+  </div>
+  <div class="panel"><h5>Resep untuk {{num .Yield}} {{.SatuanHasil}}</h5>
+   <table class="table table-sm align-middle app-table"><thead><tr><th>Bahan / Komponen</th><th>Jenis</th><th class="text-end">Jumlah</th><th>Satuan</th><th></th></tr></thead><tbody>
+   {{range .Items}}<tr><td>{{.Kode}} — {{.Nama}}</td><td><span class="badge-s {{cls (status .Jenis)}}">{{lbl (status .Jenis)}}</span></td><td class="text-end">{{num .Qty}}</td><td>{{.Sat}}</td>
+     <td><form method="post" action="/komponen/{{$.Data.K.ID}}/item/{{.ID}}/hapus" class="m-0" data-confirm="Hapus baris resep ini?"><input type="hidden" name="_csrf" value="{{$.CSRF}}"><button class="btn btn-link btn-sm text-danger p-0">Hapus</button></form></td></tr>
+   {{else}}<tr><td colspan="5" class="text-muted text-center">Belum ada isi resep.</td></tr>{{end}}</tbody></table>
+   <h6 class="mt-3">Tambah / ubah baris resep</h6>
+   <form method="post" action="/komponen/{{.ID}}/item" class="row g-2 align-items-end"><input type="hidden" name="_csrf" value="{{$.CSRF}}">
+    <div class="col-12 d-flex gap-3"><div class="form-check"><input class="form-check-input" type="radio" name="jenis" value="bahan" id="jb" checked><label class="form-check-label" for="jb">Bahan baku</label></div>
+      <div class="form-check"><input class="form-check-input" type="radio" name="jenis" value="komponen" id="jk"><label class="form-check-label" for="jk">Komponen olahan</label></div></div>
+    <div class="col-sm-6"><label class="form-label small mb-0">Bahan baku</label><select class="form-select form-select-sm" name="bahan_id"><option value="">—</option>{{range $.Data.Bahan}}<option value="{{.ID}}">{{.Kode}} — {{.Nama}} ({{.SatuanDasar}})</option>{{end}}</select></div>
+    <div class="col-sm-6"><label class="form-label small mb-0">Komponen olahan</label><select class="form-select form-select-sm" name="sub_id"><option value="">—</option>{{range $.Data.Komp}}<option value="{{.ID}}">{{.Kode}} — {{.Nama}} ({{.SatuanHasil}})</option>{{end}}</select></div>
+    <div class="col-sm-5"><label class="form-label small mb-0">Jumlah</label><input class="form-control form-control-sm" name="qty" inputmode="decimal" required></div>
+    <div class="col-sm-4"><label class="form-label small mb-0">Satuan</label><select class="form-select form-select-sm" name="satuan">{{range $.Data.Units}}<option>{{.Kode}}</option>{{end}}</select></div>
+    <div class="col-sm-3 d-grid"><button class="btn btn-brand btn-sm">Simpan</button></div>
+   </form>
+   <p class="small text-muted mt-2 mb-0">Sistem menolak siklus resep (A memakai B, B memakai A) dan satuan yang tidak dapat dikonversi.</p>
+  </div>
+ </div>
+ <div class="col-xl-6">
+  <div class="panel mb-3"><h5>Struktur Resep Bertingkat</h5>
+   {{if $.Data.K.Tree}}<ul class="tree">{{range $.Data.K.Tree}}<li class="ind-{{.Depth}}"><span class="badge-s {{cls (status .Jenis)}}">{{lbl (status .Jenis)}}</span> {{.Nama}} <span class="text-muted">{{num .Qty}} {{.Sat}}</span></li>{{end}}</ul>{{else}}<p class="text-muted mb-0">Belum ada isi resep.</p>{{end}}</div>
+  <div class="panel"><h5>Riwayat Versi Resep</h5>
+   <table class="table table-sm app-table mb-0"><thead><tr><th>Versi</th><th>Waktu</th><th>Perubahan</th><th>Oleh</th></tr></thead><tbody>{{range .Riwayat}}<tr><td>v{{.Versi}}</td><td>{{tglw .Waktu}}</td><td>{{.Catatan}}</td><td>{{.User}}</td></tr>{{end}}</tbody></table></div>
+ </div>
+</div>
+{{end}}
+{{end}}

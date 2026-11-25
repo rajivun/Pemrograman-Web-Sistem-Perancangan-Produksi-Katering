@@ -1,0 +1,15 @@
+{{define "content"}}
+<div class="row g-3">
+ <div class="col-xl-8"><div class="panel p-0 table-responsive"><table class="table align-middle app-table mb-0">
+  <thead><tr><th>Tanggal Produksi</th><th class="text-end">Pesanan</th><th class="text-end">Porsi</th><th>Status Rencana</th><th>Dihitung</th><th></th></tr></thead><tbody>
+  {{range .Data.Rows}}<tr><td><a href="/produksi/{{.Tanggal}}">{{tgl .Tanggal}}</a>{{if eq .Tanggal $.Data.Hari}} <span class="badge-s b-info">hari ini</span>{{end}}</td><td class="text-end">{{.JumlahPesanan}}</td><td class="text-end">{{num .TotalPorsi}}</td>
+   <td>{{if eq .Status "BELUM_DIHITUNG"}}<span class="badge-s b-mute">Belum dihitung</span>{{else if eq .Status "SELESAI"}}<span class="badge-s b-info">Produksi selesai</span>{{else if .DihitungPada}}<span class="badge-s b-ok">Dihitung</span>{{else}}<span class="badge-s b-mute">Belum dihitung</span>{{end}}</td>
+   <td>{{if .DihitungPada}}{{tglw .DihitungPada}}{{else}}—{{end}}</td><td><a href="/produksi/{{.Tanggal}}">Buka</a></td></tr>
+  {{else}}<tr><td colspan="6" class="text-center text-muted py-4">Belum ada pesanan atau rencana produksi.</td></tr>{{end}}
+ </tbody></table></div></div>
+ <div class="col-xl-4"><div class="panel"><h5>Hitung Kebutuhan Tanggal Produksi</h5>
+  <form method="post" action="/produksi/hitung"><input type="hidden" name="_csrf" value="{{.CSRF}}"><label class="form-label small mb-0">Tanggal produksi</label>
+   <input type="date" class="form-control mb-2" name="tanggal" value="{{.Data.Hari}}" required><button class="btn btn-brand w-100">Hitung Kebutuhan Bahan</button></form>
+  <p class="small text-muted mt-3 mb-0">Perhitungan mengumpulkan semua pesanan valid (tidak dibatalkan) pada tanggal itu, menguraikan resep, membandingkan dengan stok, dan menyusun daftar belanja. <strong>Stok tidak berkurang</strong> oleh perhitungan.</p></div></div>
+</div>
+{{end}}

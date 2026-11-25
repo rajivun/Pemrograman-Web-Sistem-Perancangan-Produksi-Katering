@@ -1,0 +1,18 @@
+{{define "content"}}
+{{template "stokTabs" "pembelian"}}
+<div class="note">Mencatat pembelian/penerimaan <strong>menambah stok</strong>, memperbarui harga rata-rata tertimbang, dan menambah riwayat harga bila harga kemasan berubah. Jumlah masuk stok = jumlah kemasan × isi kemasan (dikonversi otomatis).</div>
+<form method="post" action="/pembelian/baru" autocomplete="off"><input type="hidden" name="_csrf" value="{{.CSRF}}"><input type="hidden" name="ref" value="{{.Form.Get "ref"}}">
+<div class="panel mb-3"><div class="row g-3">
+ <div class="col-md-3"><label class="form-label">Tanggal</label><input type="date" class="form-control" name="tanggal" value="{{.Form.Get "tanggal"}}" required></div>
+ <div class="col-md-5"><label class="form-label">Pemasok</label><input class="form-control" name="pemasok" value="{{.Form.Get "pemasok"}}" maxlength="100"></div>
+ <div class="col-md-4"><label class="form-label">Catatan</label><input class="form-control" name="catatan" value="{{.Form.Get "catatan"}}" maxlength="255"></div>
+ {{if .Form.Get "ref"}}<div class="col-12 small text-muted">Dari daftar belanja produksi {{tgl (.Form.Get "ref")}}. Sesuaikan jumlah dan harga dengan nota sebenarnya.</div>{{end}}
+</div></div>
+<div class="panel p-0 table-responsive mb-3"><table class="table table-sm align-middle app-table mb-0"><thead><tr><th>Bahan</th><th class="w-160 text-end">Jumlah kemasan</th><th class="w-220 text-end">Harga per kemasan (Rp)</th></tr></thead><tbody>
+{{range $i := seq .Data.Rows}}<tr><td><select class="form-select form-select-sm" name="bahan_id"><option value="">—</option>
+ {{range $.Data.Bahan}}<option value="{{.ID}}" {{sel (printf "%d" .ID) (at $.Form "bahan_id" $i)}}>{{.Kode}} — {{.Nama}} ({{.SatuanBeli}} @ {{num .IsiKemasan}} {{.SatuanDasar}}; terakhir {{rp0 .HargaKemasan}})</option>{{end}}</select></td>
+ <td><input class="form-control form-control-sm text-end" name="jml" value="{{at $.Form "jml" $i}}" inputmode="decimal"></td>
+ <td><input class="form-control form-control-sm text-end" name="harga" value="{{at $.Form "harga" $i}}" inputmode="decimal"></td></tr>{{end}}
+</tbody></table></div>
+<div class="d-flex gap-2"><button class="btn btn-brand">Simpan Pembelian</button><a class="btn btn-light" href="/pembelian">Batal</a></div></form>
+{{end}}

@@ -1,0 +1,18 @@
+{{define "content"}}
+{{template "stokTabs" "saldo"}}
+{{if .Data.Diff}}<div class="alert alert-danger"><strong>Peringatan konsistensi:</strong> saldo bahan tidak sama dengan buku besar untuk: {{range .Data.Diff}}{{.}}; {{end}}</div>{{end}}
+<div class="row g-3"><div class="col-xl-8">
+<div class="panel p-0 table-responsive"><table class="table align-middle app-table mb-0"><thead><tr><th>Bahan</th><th class="text-end">Saldo</th><th class="text-end">Minimum</th><th class="text-end">Dicadangkan</th><th class="text-end">Harga rata-rata</th><th class="text-end">Nilai</th><th>Status</th></tr></thead><tbody>
+{{range .Data.Rows}}<tr><td><a href="/bahan/{{.ID}}">{{.Kode}} — {{.Nama}}</a></td><td class="text-end">{{num .Saldo}} {{.SatuanDasar}}</td><td class="text-end">{{num .Minimum}}</td><td class="text-end">{{if isZero .Reservasi}}—{{else}}{{num .Reservasi}}{{end}}</td>
+ <td class="text-end">{{rp .HargaRata}}/{{.SatuanDasar}}</td><td class="text-end">{{rp0 .Nilai}}</td><td>{{if .Rendah}}<span class="badge-s b-warn">Menipis</span>{{else}}<span class="badge-s b-ok">Cukup</span>{{end}}</td></tr>{{end}}
+<tr class="fw-bold"><td colspan="5">Nilai persediaan (saldo × harga rata-rata tertimbang)</td><td class="text-end">{{rp0 .Data.Total}}</td><td></td></tr></tbody></table></div>
+<p class="small text-muted mt-2">Kolom “Dicadangkan” adalah reservasi untuk rencana produksi yang belum selesai; itu tidak mengurangi saldo fisik.</p></div>
+<div class="col-xl-4"><div class="panel"><h5>Penyesuaian Stok</h5>
+ <form method="post" action="/stok/penyesuaian"><input type="hidden" name="_csrf" value="{{.CSRF}}">
+  <div class="mb-2"><label class="form-label small mb-0">Bahan</label><select class="form-select" name="bahan_id" required>{{range .Data.Rows}}<option value="{{.ID}}">{{.Kode}} — {{.Nama}} (saldo {{num .Saldo}} {{.SatuanDasar}})</option>{{end}}</select></div>
+  <div class="mb-2"><label class="form-label small mb-0">Saldo fisik baru (satuan dasar)</label><input class="form-control" name="saldo" inputmode="decimal" required></div>
+  <div class="mb-2"><label class="form-label small mb-0">Tanggal</label><input type="date" class="form-control" name="tanggal" value="{{.Data.Hari}}" required></div>
+  <div class="mb-3"><label class="form-label small mb-0">Alasan (wajib)</label><input class="form-control" name="alasan" maxlength="255" placeholder="mis. stok opname, bahan rusak" required></div>
+  <button class="btn btn-brand w-100">Catat Penyesuaian</button></form>
+ <p class="small text-muted mt-2 mb-0">Dicatat sebagai transaksi penyesuaian di buku besar (tidak mengubah/menghapus transaksi lama). Stok tidak boleh negatif.</p></div></div></div>
+{{end}}

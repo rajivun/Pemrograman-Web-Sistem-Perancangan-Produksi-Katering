@@ -1,0 +1,29 @@
+{{define "content"}}
+{{if .Data.Edit}}{{if .Data.Locked}}<div class="alert alert-warning">Pesanan ini <strong>terkunci</strong>: batas perubahan H-2 ({{tgl .Data.Batas}}) sudah lewat. Perubahan hanya dapat disimpan dengan mencentang otorisasi khusus dan mengisi alasan.</div>{{else}}<div class="note">Pesanan dapat diubah sampai {{tgl .Data.Batas}} (H-2 sebelum acara).</div>{{end}}{{end}}
+<div class="panel form-narrow"><form method="post" action="{{if .Data.Edit}}/pesanan/{{.Data.P.ID}}/ubah{{else}}/pesanan/baru{{end}}" autocomplete="off"><input type="hidden" name="_csrf" value="{{.CSRF}}">
+ <div class="row g-3">
+  <div class="col-md-6"><label class="form-label">Pelanggan</label><select class="form-select" name="pelanggan_id"><option value="">— pilih pelanggan —</option>
+    {{range .Data.Pelanggan}}<option value="{{.ID}}" {{sel (printf "%d" .ID) ($.Form.Get "pelanggan_id")}}>{{.Nama}}</option>{{end}}</select></div>
+  <div class="col-md-6"><label class="form-label">Jenis layanan</label><select class="form-select" name="jenis"><option value="NASI_KOTAK" {{sel "NASI_KOTAK" (.Form.Get "jenis")}}>Nasi kotak</option><option value="PRASMANAN" {{sel "PRASMANAN" (.Form.Get "jenis")}}>Prasmanan</option></select></div>
+  {{if not .Data.Edit}}<div class="col-12"><details><summary class="small text-muted">Pelanggan belum terdaftar? Isi di sini</summary>
+    <div class="row g-2 mt-1"><div class="col-md-5"><input class="form-control form-control-sm" name="pelanggan_baru" value="{{.Form.Get "pelanggan_baru"}}" placeholder="Nama pelanggan baru"></div>
+    <div class="col-md-4"><input class="form-control form-control-sm" name="pelanggan_telp" value="{{.Form.Get "pelanggan_telp"}}" placeholder="Telepon"></div>
+    <div class="col-md-3"><select class="form-select form-select-sm" name="pelanggan_tipe"><option value="KELUARGA">Keluarga</option><option value="KANTOR">Kantor</option></select></div></div></details></div>{{end}}
+  <div class="col-md-4"><label class="form-label">Tanggal pemesanan</label><input type="date" class="form-control" name="tgl_pesan" value="{{.Form.Get "tgl_pesan"}}" required></div>
+  <div class="col-md-4"><label class="form-label">Tanggal acara</label><input type="date" class="form-control" name="tgl_acara" value="{{.Form.Get "tgl_acara"}}" required></div>
+  <div class="col-md-4"><label class="form-label">Tanggal produksi</label><input type="date" class="form-control" name="tgl_produksi" value="{{.Form.Get "tgl_produksi"}}"><div class="form-text">Kosong = sama dengan tanggal acara.</div></div>
+  <div class="col-12"><label class="form-label">Catatan</label><input class="form-control" name="catatan" value="{{.Form.Get "catatan"}}" maxlength="255"></div>
+ </div>
+ <h6 class="mt-4">Menu yang dipesan</h6>
+ <table class="table table-sm align-middle app-table"><thead><tr><th>Menu</th><th class="w-160">Jumlah porsi</th></tr></thead><tbody>
+ {{range $i := seq .Data.Rows}}<tr><td><select class="form-select form-select-sm" name="menu_id"><option value="">—</option>
+   {{range $.Data.Menu}}<option value="{{.ID}}" {{sel (printf "%d" .ID) (at $.Form "menu_id" $i)}}>{{.Kode}} — {{.Nama}}</option>{{end}}</select></td>
+   <td><input class="form-control form-control-sm text-end" name="porsi" value="{{at $.Form "porsi" $i}}" inputmode="numeric"></td></tr>{{end}}
+ </tbody></table>
+ {{if .Data.Edit}}<div class="row g-2 mt-1">
+   <div class="col-12"><label class="form-label">Alasan perubahan{{if .Data.Locked}} (wajib){{else}} (opsional){{end}}</label><input class="form-control" name="alasan" value="{{.Form.Get "alasan"}}" maxlength="255"></div>
+   {{if .Data.Locked}}<div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" name="otorisasi" value="1" id="otor" {{chk (eq (.Form.Get "otorisasi") "1")}}><label class="form-check-label" for="otor">Saya memberi <strong>otorisasi khusus</strong> untuk mengubah pesanan setelah batas H-2 (akan dicatat di riwayat).</label></div></div>{{end}}
+ </div>{{end}}
+ <div class="mt-4 d-flex gap-2"><button class="btn btn-brand">Simpan Pesanan</button><a class="btn btn-light" href="{{if .Data.Edit}}/pesanan/{{.Data.P.ID}}{{else}}/pesanan{{end}}">Batal</a></div>
+</form></div>
+{{end}}

@@ -1,0 +1,35 @@
+{{define "content"}}
+<div class="d-flex flex-wrap gap-2 mb-3"><a class="btn btn-outline-brand btn-sm" href="/produksi">← Semua tanggal</a></div>
+<div class="steps mb-3">
+ <span class="step done">1. Pesanan masuk</span>
+ <span class="step {{if .Data.P}}{{if .Data.P.DihitungPada}}done{{else}}now{{end}}{{else}}now{{end}}">2. Hitung kebutuhan</span>
+ <span class="step">3. Belanja / terima bahan</span>
+ <span class="step {{if .Data.P}}{{if eq .Data.P.Status "SELESAI"}}done{{end}}{{end}}">4. Produksi &amp; catat pemakaian</span>
+</div>
+<div class="row g-3 mb-3">
+ <div class="col-md-4"><div class="stat stat-g"><div class="stat-t">Jumlah Pesanan</div><div class="stat-v">{{len .Data.Orders}}</div><div class="stat-s">tanggal produksi {{tgl .Data.Tgl}}</div></div></div>
+ <div class="col-md-4"><div class="stat stat-y"><div class="stat-t">Total Porsi</div><div class="stat-v">{{num .Data.Total}}</div><div class="stat-s">porsi pesanan dikonfirmasi</div></div></div>
+ <div class="col-md-4"><div class="stat stat-b"><div class="stat-t">Status Rencana</div><div class="stat-v sm">{{if .Data.P}}{{if eq .Data.P.Status "SELESAI"}}Produksi selesai{{else if .Data.P.DihitungPada}}Dihitung{{else}}Belum dihitung{{end}}{{else}}Belum dihitung{{end}}</div>
+   <div class="stat-s">{{if .Data.P}}{{if .Data.P.DihitungPada}}terakhir {{tglw .Data.P.DihitungPada}}{{end}}{{end}}</div></div></div>
+</div>
+<div class="d-flex flex-wrap gap-2 mb-3">
+ {{if .Data.P}}{{if ne .Data.P.Status "SELESAI"}}
+ <form method="post" action="/produksi/{{.Data.Tgl}}/hitung" class="m-0"><input type="hidden" name="_csrf" value="{{.CSRF}}"><button class="btn btn-brand">{{if .Data.P.DihitungPada}}Hitung Ulang{{else}}Hitung{{end}} Kebutuhan Bahan</button></form>{{end}}{{else}}
+ <form method="post" action="/produksi/{{.Data.Tgl}}/hitung" class="m-0"><input type="hidden" name="_csrf" value="{{.CSRF}}"><button class="btn btn-brand">Hitung Kebutuhan Bahan</button></form>{{end}}
+ {{if .Data.P}}{{if .Data.P.DihitungPada}}
+ <a class="btn btn-outline-brand" href="/kebutuhan?tanggal={{.Data.Tgl}}">Lihat Kebutuhan &amp; Daftar Belanja</a>
+ {{if ne .Data.P.Status "SELESAI"}}<a class="btn btn-outline-brand" href="/pembelian/baru?tanggal={{.Data.Tgl}}">Catat Pembelian</a><a class="btn btn-warn" href="/produksi/{{.Data.Tgl}}/pemakaian">Catat Pemakaian (Produksi Selesai)</a>
+ {{else}}<a class="btn btn-outline-brand" href="/laporan/pemakaian?tanggal={{.Data.Tgl}}">Laporan Pemakaian Aktual</a>{{end}}{{end}}{{end}}
+</div>
+<div class="note warn">Stok fisik baru berkurang ketika <strong>pemakaian aktual dicatat</strong>, bukan saat rencana dihitung. Pemakaian hanya dapat dicatat satu kali per tanggal produksi.</div>
+<div class="row g-3">
+ <div class="col-xl-6"><div class="panel"><h5>Ringkasan Menu &amp; Porsi</h5>
+  <table class="table table-sm app-table"><thead><tr><th>Kode</th><th>Menu</th><th class="text-end">Porsi</th></tr></thead><tbody>
+  {{range .Data.Menus}}<tr><td>{{.Kode}}</td><td>{{.Nama}}</td><td class="text-end">{{num .Porsi}}</td></tr>{{else}}<tr><td colspan="3" class="text-muted text-center">Tidak ada pesanan dikonfirmasi pada tanggal ini.</td></tr>{{end}}
+  <tr class="fw-bold"><td colspan="2">Total</td><td class="text-end">{{num .Data.Total}}</td></tr></tbody></table></div></div>
+ <div class="col-xl-6"><div class="panel"><h5>Pesanan pada Tanggal Ini</h5>
+  <table class="table table-sm app-table"><thead><tr><th>No. Pesanan</th><th>Pelanggan</th><th class="text-end">Porsi</th><th>Status</th></tr></thead><tbody>
+  {{range .Data.Orders}}<tr><td><a href="/pesanan/{{.ID}}">{{.No}}</a></td><td>{{.Pelanggan}}</td><td class="text-end">{{num .TotalPorsi}}</td><td><span class="badge-s {{cls (status .Status)}}">{{lbl (status .Status)}}</span></td></tr>{{else}}<tr><td colspan="4" class="text-muted text-center">—</td></tr>{{end}}</tbody></table></div></div>
+</div>
+{{if .Data.P}}{{if .Data.P.VersiResep}}<p class="small text-muted mt-3">Versi resep yang dipakai pada perhitungan terakhir: <code>{{.Data.P.VersiResep}}</code></p>{{end}}{{end}}
+{{end}}

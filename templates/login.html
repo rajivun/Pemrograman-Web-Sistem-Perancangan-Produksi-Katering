@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Title}} | Dapur Ibu</title>
+  <link rel="stylesheet" href="/static/vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body class="auth-body">
+<div class="auth-wrap">
+  <section class="auth-left d-none d-lg-flex">
+    <div class="brand"><span class="brand-logo">DI</span>
+      <div><div class="brand-name">Dapur Ibu</div><div class="brand-sub">Katering Nasi Kotak &amp; Prasmanan</div></div></div>
+    <h1 class="auth-title">Sistem Informasi<br><span>Perencanaan Produksi</span></h1>
+    <ul class="auth-points">
+      <li>Resep bertingkat &amp; konversi satuan otomatis</li>
+      <li>Daftar belanja dihitung dari resep dan pesanan</li>
+      <li>Stok hanya berubah saat pembelian/pemakaian dicatat</li>
+      <li>HPP bahan baku yang transparan</li>
+    </ul>
+  </section>
+  <section class="auth-right">
+    <div class="auth-card">
+      <h2 class="auth-card-title">Selamat Datang</h2>
+      <p class="auth-card-sub">Masuk sebagai Admin untuk mengelola produksi katering</p>
+      {{if .Error}}<div class="alert alert-danger py-2" role="alert">{{.Error}}</div>{{end}}
+      {{if .Info}}<div class="alert alert-success py-2" role="status">{{.Info}}</div>{{end}}
+      <form method="post" action="/login" autocomplete="on" novalidate>
+        <input type="hidden" name="_csrf" value="{{.CSRF}}">
+        <div class="mb-3">
+          <label for="email" class="form-label">Email</label>
+          <input type="email" class="form-control form-control-lg" id="email" name="email" value="{{.Email}}"
+                 placeholder="admin@dapuribu.id" autocomplete="username" maxlength="191" required autofocus>
+        </div>
+        <div class="mb-4">
+          <label for="password" class="form-label">Kata Sandi</label>
+          <input type="password" class="form-control form-control-lg" id="password" name="password"
+                 autocomplete="current-password" maxlength="72" required>
+        </div>
+        <button type="submit" class="btn btn-brand btn-lg w-100">MASUK</button>
+      </form>
+      <p class="auth-help">Lupa kata sandi? Hubungi pengelola sistem.</p>
+    </div>
+  </section>
+</div>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{{define "content"}}
+<div class="alert alert-warning">Mencatat pemakaian akan <strong>mengurangi stok</strong> dan menandai produksi tanggal {{tgl .Data.Tgl}} sebagai selesai. Ini hanya dapat dilakukan <strong>satu kali</strong>; koreksi sesudahnya lewat penyesuaian stok. Isi pemakaian aktual bila berbeda dari rencana.</div>
+<form method="post" action="/produksi/{{.Data.Tgl}}/pemakaian" data-confirm="Catat pemakaian dan kurangi stok? Tindakan ini tidak dapat diulang."><input type="hidden" name="_csrf" value="{{.CSRF}}">
+<div class="panel p-0 table-responsive"><table class="table align-middle app-table mb-0"><thead><tr><th>Bahan</th><th class="text-end">Rencana (kebutuhan kotor)</th><th class="text-end">Stok fisik saat ini</th><th class="w-220">Pemakaian aktual</th></tr></thead><tbody>
+{{range .Data.Rows}}<tr><td>{{.Kode}} — {{.Nama}}</td><td class="text-end">{{num .Kotor}} {{.SatuanDasar}}</td><td class="text-end">{{num .StokFisik}} {{.SatuanDasar}}</td>
+ <td><div class="input-group input-group-sm"><input class="form-control text-end" name="aktual_{{.BahanID}}" value="{{num2 .Kotor}}" inputmode="decimal"><span class="input-group-text">{{.SatuanDasar}}</span></div></td></tr>{{end}}
+</tbody></table></div>
+<div class="mt-3 d-flex gap-2"><button class="btn btn-warn">Catat Pemakaian &amp; Selesaikan Produksi</button><a class="btn btn-light" href="/produksi/{{.Data.Tgl}}">Batal</a></div></form>
+{{end}}

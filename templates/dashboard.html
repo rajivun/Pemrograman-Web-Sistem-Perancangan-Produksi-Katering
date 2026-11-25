@@ -1,0 +1,54 @@
+{{define "content"}}
+<div class="note">ℹ Perencanaan kebutuhan bahan tidak langsung mengurangi stok. Stok berubah hanya saat pembelian/penerimaan atau pemakaian bahan dicatat.</div>
+<div class="row g-3 mb-3">
+  <div class="col-md-6 col-xl-3"><div class="stat stat-g"><div class="stat-t">Pesanan Aktif</div><div class="stat-v">{{.Data.PesananAktif}}</div><div class="stat-s">pesanan dikonfirmasi, produksi mulai hari ini</div></div></div>
+  <div class="col-md-6 col-xl-3"><div class="stat stat-y"><div class="stat-t">Total Porsi Dijadwalkan</div><div class="stat-v">{{num .Data.PorsiAktif}}</div><div class="stat-s">porsi pada pesanan aktif</div></div></div>
+  <div class="col-md-6 col-xl-3"><div class="stat stat-r"><div class="stat-t">Bahan Perlu Dibeli</div><div class="stat-v">{{.Data.BahanPerluBeli}}</div>
+    <div class="stat-s">{{if .Data.TanggalRencana}}pada rencana {{tgl .Data.TanggalRencana}}{{else}}belum ada rencana dihitung{{end}}</div></div></div>
+  <div class="col-md-6 col-xl-3"><div class="stat stat-b"><div class="stat-t">Nilai Persediaan</div><div class="stat-v">{{rp0 .Data.NilaiPersediaan}}</div><div class="stat-s">harga rata-rata tertimbang</div></div></div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-xl-6"><div class="panel">
+    <h5>Porsi per Tanggal Produksi</h5>
+    {{if .Data.Bars}}
+    <svg viewBox="0 0 540 250" class="chart" role="img" aria-label="Grafik porsi per tanggal produksi">
+      <line x1="20" y1="200" x2="530" y2="200" class="axis"/>
+      {{range .Data.Bars}}
+      <rect x="{{.X}}" y="{{.Y}}" width="40" height="{{.H}}" rx="4" class="bar"/>
+      <text x="{{add .X 20}}" y="{{add .Y -6}}" text-anchor="middle" class="bar-v">{{.Porsi}}</text>
+      <text x="{{add .X 20}}" y="220" text-anchor="middle" class="bar-l">{{.Label}}</text>
+      {{end}}
+    </svg>
+    {{else}}<p class="text-muted mb-0">Belum ada pesanan aktif.</p>{{end}}
+  </div></div>
+  <div class="col-xl-6"><div class="panel">
+    <div class="d-flex justify-content-between align-items-center mb-2"><h5 class="mb-0">Pesanan Mendatang</h5><a href="/pesanan" class="small">Semua pesanan →</a></div>
+    {{if .Data.Mendatang}}
+    <table class="table table-sm align-middle app-table"><thead><tr><th>No. Pesanan</th><th>Pelanggan</th><th>Acara</th><th class="text-end">Porsi</th><th>Ubah s.d.</th></tr></thead><tbody>
+    {{range .Data.Mendatang}}<tr><td><a href="/pesanan/{{.ID}}">{{.No}}</a></td><td>{{.Pelanggan}}</td><td>{{tgl .TglAcara}}</td><td class="text-end">{{num .TotalPorsi}}</td>
+      <td>{{if .Terkunci}}<span class="badge-s b-danger">Terkunci</span>{{else}}{{tgl .BatasUbah}}{{end}}</td></tr>{{end}}
+    </tbody></table>
+    {{else}}<p class="text-muted mb-0">Tidak ada pesanan mendatang.</p>{{end}}
+  </div></div>
+</div>
+<div class="row g-3">
+  <div class="col-xl-6"><div class="panel">
+    <h5>Stok di Bawah Minimum</h5>
+    {{if .Data.StokMenipis}}
+    <table class="table table-sm align-middle app-table"><thead><tr><th>Bahan</th><th class="text-end">Saldo</th><th class="text-end">Minimum</th></tr></thead><tbody>
+    {{range .Data.StokMenipis}}<tr><td><a href="/bahan/{{.ID}}">{{.Nama}}</a></td><td class="text-end">{{num .Saldo}} {{.SatuanDasar}}</td><td class="text-end">{{num .Minimum}} {{.SatuanDasar}}</td></tr>{{end}}
+    </tbody></table>
+    {{else}}<p class="text-muted mb-0">Semua stok di atas batas minimum.</p>{{end}}
+  </div></div>
+  <div class="col-xl-6"><div class="panel">
+    <h5>Aksi Cepat</h5>
+    <div class="quick-grid">
+      <a class="btn btn-brand" href="/pesanan/baru">+ Pesanan Baru</a>
+      <a class="btn btn-outline-brand" href="/produksi">Hitung Kebutuhan Bahan</a>
+      <a class="btn btn-outline-brand" href="/pembelian/baru">Catat Pembelian</a>
+      <a class="btn btn-outline-brand" href="/produksi">Catat Pemakaian</a>
+    </div>
+    <p class="small text-muted mt-3 mb-0">Sesi berlaku hingga {{.ExpiresAt}} atau sampai Anda keluar.</p>
+  </div></div>
+</div>
+{{end}}

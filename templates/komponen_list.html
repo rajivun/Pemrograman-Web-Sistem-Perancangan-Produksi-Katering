@@ -1,0 +1,9 @@
+{{define "content"}}
+{{template "resepTabs" "komponen"}}
+<div class="d-flex justify-content-between align-items-center mb-3"><p class="text-muted mb-0">Komponen = bahan olahan (nasi kuning, bumbu dasar, sambal, …) dengan resep untuk jumlah hasil tertentu. Satu komponen dapat dipakai banyak menu.</p><a class="btn btn-brand" href="/komponen/baru">+ Tambah Komponen</a></div>
+<div class="table-responsive panel p-0"><table class="table align-middle app-table mb-0">
+  <thead><tr><th>Kode</th><th>Nama</th><th class="text-end">Basis Resep (hasil)</th><th class="text-end">Versi</th><th class="text-end">Dipakai di</th><th>Status</th><th></th></tr></thead><tbody>
+  {{range .Data}}<tr><td>{{.Kode}}</td><td><a href="/komponen/{{.ID}}">{{.Nama}}</a>{{if .Cat}}<div class="small text-muted">{{.Cat}}</div>{{end}}</td><td class="text-end">{{num .Yield}} {{.SatuanHasil}}</td><td class="text-end">v{{.Versi}}</td>
+   <td class="text-end">{{.JumlahPakai}} resep</td><td>{{if .Aktif}}<span class="badge-s b-ok">Aktif</span>{{else}}<span class="badge-s b-mute">Nonaktif</span>{{end}}</td><td><a href="/komponen/{{.ID}}">Buka resep</a></td></tr>{{end}}
+</tbody></table></div>
+{{end}}

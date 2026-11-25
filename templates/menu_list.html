@@ -1,0 +1,10 @@
+{{define "content"}}
+{{template "resepTabs" "menu"}}
+<div class="d-flex justify-content-between align-items-center mb-3"><p class="text-muted mb-0">Satu menu terdiri atas beberapa komponen; resep menu berbasis 1 porsi.</p><a class="btn btn-brand" href="/menu/baru">+ Tambah Menu</a></div>
+<div class="table-responsive panel p-0"><table class="table align-middle app-table mb-0">
+  <thead><tr><th>Kode</th><th>Nama Menu</th><th>Layanan</th><th class="text-end">Harga Jual</th><th class="text-end">Komponen</th><th class="text-end">Versi Resep</th><th>Status</th><th></th></tr></thead><tbody>
+  {{range .Data}}<tr><td>{{.Kode}}</td><td><a href="/menu/{{.ID}}">{{.Nama}}</a></td><td>{{jenis .Jenis}}</td><td class="text-end">{{if .HargaJual}}{{rp0 .HargaJual}}{{else}}—{{end}}</td>
+    <td class="text-end">{{.JumlahKomponen}}</td><td class="text-end">v{{.Versi}}</td><td>{{if .Aktif}}<span class="badge-s b-ok">Aktif</span>{{else}}<span class="badge-s b-mute">Nonaktif</span>{{end}}</td>
+    <td class="text-nowrap"><a href="/menu/{{.ID}}">Buka resep</a> · <a href="/hpp?menu={{.ID}}">HPP</a></td></tr>{{end}}
+</tbody></table></div>
+{{end}}

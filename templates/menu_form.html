@@ -1,0 +1,12 @@
+{{define "content"}}
+<div class="panel form-narrow"><form method="post" action="/menu/baru"><input type="hidden" name="_csrf" value="{{.CSRF}}">
+  <div class="row g-3">
+    <div class="col-md-4"><label class="form-label">Kode menu</label><input class="form-control" name="kode" value="{{.Form.Get "kode"}}" maxlength="20" required></div>
+    <div class="col-md-8"><label class="form-label">Nama menu</label><input class="form-control" name="nama" value="{{.Form.Get "nama"}}" maxlength="100" required></div>
+    <div class="col-md-6"><label class="form-label">Jenis layanan</label><select class="form-select" name="jenis"><option value="NASI_KOTAK" {{sel "NASI_KOTAK" (.Form.Get "jenis")}}>Nasi kotak</option><option value="PRASMANAN" {{sel "PRASMANAN" (.Form.Get "jenis")}}>Prasmanan</option></select></div>
+    <div class="col-md-6"><label class="form-label">Harga jual per porsi (Rp) — opsional</label><input class="form-control" name="harga_jual" value="{{.Form.Get "harga_jual"}}" inputmode="decimal"></div>
+  </div>
+  <p class="small text-muted mt-3 mb-0">Setelah menu dibuat, tambahkan komponen resepnya di halaman menu.</p>
+  <div class="mt-3 d-flex gap-2"><button class="btn btn-brand">Simpan &amp; Lanjut</button><a class="btn btn-light" href="/menu">Batal</a></div>
+</form></div>
+{{end}}

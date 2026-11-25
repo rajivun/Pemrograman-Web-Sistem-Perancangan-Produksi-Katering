@@ -1,0 +1,9 @@
+{{define "content"}}
+<div class="tabs"><a href="/bahan">Bahan Baku</a><a href="/satuan">Satuan &amp; Konversi</a><a class="active" href="/laporan/harga">Riwayat Harga</a></div>
+<form method="get" class="row g-2 mb-3 align-items-end no-print"><div class="col-md-4"><label class="form-label small mb-0">Bahan</label><select class="form-select" name="bahan"><option value="">Semua bahan</option>{{range .Data.Bahan}}<option value="{{.ID}}" {{sel (printf "%d" .ID) ($.Data.Q.Get "bahan")}}>{{.Kode}} — {{.Nama}}</option>{{end}}</select></div>
+ <div class="col-md-3"><label class="form-label small mb-0">Dari</label><input type="date" class="form-control" name="dari" value="{{.Data.Q.Get "dari"}}"></div>
+ <div class="col-md-3"><label class="form-label small mb-0">Sampai</label><input type="date" class="form-control" name="sampai" value="{{.Data.Q.Get "sampai"}}"></div>
+ <div class="col-md-2 d-grid"><button class="btn btn-outline-brand">Tampilkan</button></div></form>
+<div class="panel p-0 table-responsive"><table class="table align-middle app-table mb-0"><thead><tr><th>Berlaku</th><th>Bahan</th><th class="text-end">Harga / kemasan</th><th>Sumber</th><th>Pembelian</th><th>Dicatat oleh</th></tr></thead><tbody>
+{{range .Data.Rows}}<tr><td>{{tgl .Tanggal}}</td><td>{{.BahanKode}} — {{.BahanNama}}</td><td class="text-end">{{rp .Harga}} / {{.SatuanBeli}}</td><td><span class="badge-s {{cls (status .Sumber)}}">{{lbl (status .Sumber)}}</span></td><td>{{.Pembelian}}</td><td>{{.User}}</td></tr>{{else}}<tr><td colspan="6" class="text-center text-muted py-4">Tidak ada data.</td></tr>{{end}}</tbody></table></div>
+{{end}}

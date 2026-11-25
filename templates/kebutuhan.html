@@ -1,0 +1,37 @@
+{{define "content"}}
+<form method="get" class="row g-2 mb-3 align-items-end no-print">
+ <div class="col-md-4"><label class="form-label small mb-0">Tanggal produksi</label><select class="form-select" name="tanggal">
+  {{range .Data.List}}{{if .ID}}<option value="{{.Tanggal}}" {{sel .Tanggal $.Data.Tgl}}>{{tgl .Tanggal}} — {{num .TotalPorsi}} porsi{{if eq .Status "SELESAI"}} (selesai){{end}}</option>{{end}}{{end}}</select></div>
+ <div class="col-md-2 d-grid"><button class="btn btn-outline-brand">Tampilkan</button></div>
+ <div class="col-md-6 text-md-end"><a href="/produksi">Hitung tanggal lain →</a></div>
+</form>
+{{if not .Data.P}}<div class="panel text-center text-muted py-5">Belum ada rencana yang dihitung. <a href="/produksi">Hitung kebutuhan bahan</a> untuk suatu tanggal produksi terlebih dahulu.</div>
+{{else if not .Data.Rows}}<div class="panel text-center text-muted py-5">Tidak ada kebutuhan bahan untuk {{tgl .Data.Tgl}} (belum ada pesanan dikonfirmasi, atau belum dihitung). <a href="/produksi/{{.Data.Tgl}}">Buka rencana</a>.</div>
+{{else}}
+<div class="note">Hasil ini adalah <strong>RENCANA</strong> kebutuhan dari resep × jumlah pesanan ({{num .Data.Porsi}} porsi pada {{tgl .Data.Tgl}}). Stok fisik tidak berkurang; stok yang tersedia dipakai sebagai pengurang kebutuhan. Dihitung {{tglw .Data.P.DihitungPada}}.</div>
+<div class="d-flex flex-wrap gap-2 mb-3 no-print">
+ {{if ne .Data.P.Status "SELESAI"}}<form method="post" action="/produksi/{{.Data.Tgl}}/hitung" class="m-0"><input type="hidden" name="_csrf" value="{{.CSRF}}"><input type="hidden" name="kembali" value="kebutuhan"><button class="btn btn-outline-brand">Hitung Ulang</button></form>
+ <a class="btn btn-brand" href="/pembelian/baru?tanggal={{.Data.Tgl}}">Catat Pembelian →</a>{{end}}
+ <button type="button" class="btn btn-outline-brand" data-print>Cetak Daftar Belanja</button>
+ <a class="btn btn-light" href="/produksi/{{.Data.Tgl}}">Rencana produksi</a>
+</div>
+<div class="panel p-0 table-responsive mb-3"><table class="table align-middle app-table mb-0">
+ <thead><tr><th>Bahan</th><th class="text-end">Kebutuhan Kotor</th><th class="text-end">Stok Fisik</th><th class="text-end">Cadangan Lain</th><th class="text-end">Stok Tersedia</th><th class="text-end">Kebutuhan Bersih</th><th class="text-end">Isi Kemasan</th><th class="text-end">Beli</th><th class="text-end">Est. Biaya</th><th>Status</th></tr></thead><tbody>
+ {{range .Data.Rows}}<tr><td>{{.Kode}} — {{.Nama}}</td><td class="text-end">{{num .Kotor}} {{.SatuanDasar}}</td><td class="text-end">{{num .StokFisik}}</td><td class="text-end">{{num .DicadangkanLain}}</td><td class="text-end">{{num .Tersedia}}</td>
+  <td class="text-end fw-bold">{{num .Bersih}}</td><td class="text-end">{{num .IsiKemasan}} {{.SatuanDasar}}</td><td class="text-end fw-bold">{{if .JmlKemasan}}{{.JmlKemasan}} {{.SatuanBeli}}{{else}}—{{end}}</td><td class="text-end">{{rp0 .BiayaEst}}</td>
+  <td>{{if .JmlKemasan}}<span class="badge-s b-warn">Beli</span>{{else}}<span class="badge-s b-ok">Cukup</span>{{end}}</td></tr>{{end}}
+</tbody></table></div>
+<div class="total-bar"><span>Estimasi total belanja (hanya bahan yang kurang)</span><strong>{{rp0 .Data.Total}}</strong></div>
+<h5 class="mt-4">Daftar Belanja — {{tgl .Data.Tgl}}</h5>
+{{if .Data.Belanja}}<div class="panel p-0 table-responsive"><table class="table align-middle app-table mb-0">
+ <thead><tr><th>Bahan</th><th class="text-end">Kebutuhan Total</th><th class="text-end">Stok Tersedia</th><th class="text-end">Kekurangan</th><th>Satuan Beli</th><th class="text-end">Jumlah Kemasan</th><th class="text-end">Harga Estimasi</th><th class="text-end">Total Estimasi</th></tr></thead><tbody>
+ {{range .Data.Belanja}}<tr><td>{{.Nama}}</td><td class="text-end">{{num .Kotor}} {{.SatuanDasar}}</td><td class="text-end">{{num .Tersedia}} {{.SatuanDasar}}</td><td class="text-end">{{num .Bersih}} {{.SatuanDasar}}</td><td>{{.SatuanBeli}} ({{num .IsiKemasan}} {{.SatuanDasar}})</td>
+  <td class="text-end fw-bold">{{.JmlKemasan}}</td><td class="text-end">{{rp0 .HargaKemasan}}</td><td class="text-end">{{rp0 .BiayaEst}}</td></tr>{{end}}
+ <tr class="fw-bold"><td colspan="7">Total estimasi</td><td class="text-end">{{rp0 .Data.Total}}</td></tr></tbody></table></div>
+{{else}}<div class="alert alert-success">Semua kebutuhan tercukupi oleh stok. Tidak ada yang perlu dibeli.</div>{{end}}
+<div class="panel mt-3 no-print"><h6>Rumus Perhitungan</h6><ul class="mb-0 small">
+ <li>Kebutuhan bersih = MAKS(0, kebutuhan kotor − stok tersedia) — tidak pernah negatif.</li>
+ <li>Stok tersedia = stok fisik − stok yang sudah dicadangkan untuk tanggal produksi lebih awal (agar stok tidak terhitung dua kali).</li>
+ <li>Jumlah kemasan = pembulatan ke atas (kebutuhan bersih ÷ isi kemasan). Contoh: 11.000 g ÷ 5.000 g = 2,2 → beli 3 karung (15 kg).</li></ul></div>
+{{end}}
+{{end}}

@@ -1,0 +1,40 @@
+{{define "content"}}
+{{with .Data.B}}
+<div class="d-flex flex-wrap gap-2 mb-3">
+  <a class="btn btn-outline-brand btn-sm" href="/bahan">← Daftar bahan</a>
+  <a class="btn btn-outline-brand btn-sm" href="/bahan/{{.ID}}/ubah">Ubah data</a>
+  <a class="btn btn-outline-brand btn-sm" href="/stok/riwayat?bahan={{.ID}}">Riwayat stok lengkap</a>
+  <form method="post" action="/bahan/{{.ID}}/aktif" class="m-0"><input type="hidden" name="_csrf" value="{{$.CSRF}}"><input type="hidden" name="aktif" value="{{if .Aktif}}0{{else}}1{{end}}">
+    <button class="btn btn-light btn-sm">{{if .Aktif}}Nonaktifkan{{else}}Aktifkan{{end}}</button></form>
+  <form method="post" action="/bahan/{{.ID}}/hapus" class="m-0" data-confirm="Hapus bahan ini? Hanya bisa jika belum pernah dipakai."><input type="hidden" name="_csrf" value="{{$.CSRF}}"><button class="btn btn-outline-danger btn-sm">Hapus</button></form>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-md-3"><div class="stat stat-g"><div class="stat-t">{{.Kode}}</div><div class="stat-v sm">{{.Nama}}</div><div class="stat-s">{{.Kategori}}{{if not .Aktif}} · nonaktif{{end}}</div></div></div>
+  <div class="col-md-3"><div class="stat stat-b"><div class="stat-t">Stok saat ini</div><div class="stat-v sm">{{num .Stok}} {{.SatuanDasar}}</div><div class="stat-s">minimum {{num .Minimum}} {{.SatuanDasar}}</div></div></div>
+  <div class="col-md-3"><div class="stat stat-y"><div class="stat-t">Harga kemasan terakhir</div><div class="stat-v sm">{{rp .HargaKemasan}}</div><div class="stat-s">per {{.SatuanBeli}} ({{num .IsiKemasan}} {{.SatuanDasar}}) · {{tgl .TglHarga}}</div></div></div>
+  <div class="col-md-3"><div class="stat stat-r"><div class="stat-t">Harga rata-rata stok</div><div class="stat-v sm">{{rp .HargaRata}}/{{.SatuanDasar}}</div><div class="stat-s">{{if .Densitas}}densitas {{num .Densitas}} g/mL{{else}}tanpa densitas{{end}}</div></div></div>
+</div>
+{{end}}
+<div class="row g-3">
+  <div class="col-xl-6"><div class="panel">
+    <h5>Riwayat Harga Pembelian</h5>
+    <form method="post" action="/bahan/{{.Data.B.ID}}/harga" class="row g-2 mb-3 align-items-end">
+      <input type="hidden" name="_csrf" value="{{.CSRF}}">
+      <div class="col-sm-5"><label class="form-label small mb-0">Harga baru per {{.Data.B.SatuanBeli}} (Rp)</label><input class="form-control form-control-sm" name="harga" inputmode="decimal" required></div>
+      <div class="col-sm-4"><label class="form-label small mb-0">Berlaku mulai</label><input class="form-control form-control-sm" type="date" name="tanggal" value="{{.Data.Today}}" required></div>
+      <div class="col-sm-3 d-grid"><button class="btn btn-brand btn-sm">Catat Harga</button></div>
+    </form>
+    <table class="table table-sm align-middle app-table"><thead><tr><th>Berlaku</th><th class="text-end">Harga / {{.Data.B.SatuanBeli}}</th><th>Sumber</th><th>Oleh</th></tr></thead><tbody>
+    {{range .Data.Harga}}<tr><td>{{tgl .Tanggal}}</td><td class="text-end">{{rp .Harga}}</td><td><span class="badge-s {{cls (status .Sumber)}}">{{lbl (status .Sumber)}}</span>{{if .Pembelian}} <small>{{.Pembelian}}</small>{{end}}</td><td>{{.User}}</td></tr>{{end}}
+    </tbody></table>
+    <p class="small text-muted mb-0">Riwayat harga tidak pernah ditimpa; setiap perubahan menambah baris baru.</p>
+  </div></div>
+  <div class="col-xl-6"><div class="panel">
+    <h5>Transaksi Stok Terakhir</h5>
+    <table class="table table-sm align-middle app-table"><thead><tr><th>Tanggal</th><th>Jenis</th><th class="text-end">Jumlah</th><th class="text-end">Saldo</th></tr></thead><tbody>
+    {{range .Data.Ledger}}<tr><td>{{tgl .Tanggal}}</td><td><span class="badge-s {{cls (status .Jenis)}}">{{lbl (status .Jenis)}}</span></td>
+      <td class="text-end {{if neg .Qty}}text-danger{{end}}">{{if pos .Qty}}+{{end}}{{num .Qty}}</td><td class="text-end">{{num .SaldoSetelah}}</td></tr>{{else}}<tr><td colspan="4" class="text-muted text-center">Belum ada transaksi.</td></tr>{{end}}
+    </tbody></table>
+  </div></div>
+</div>
+{{end}}

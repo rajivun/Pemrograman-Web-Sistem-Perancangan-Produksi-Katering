@@ -1,0 +1,31 @@
+{{define "content"}}
+<div class="note warn"><strong>HPP bahan baku saja.</strong> Perhitungan ini hanya memuat biaya bahan baku (termasuk bahan olahan dan kemasan). Tenaga kerja, gas, dan overhead belum termasuk, sehingga ini bukan HPP produksi lengkap.</div>
+<form method="get" class="row g-2 mb-3 align-items-end">
+ <div class="col-md-4"><label class="form-label small mb-0">Menu</label><select class="form-select" name="menu"><option value="">— pilih menu —</option>{{range .Data.Menus}}<option value="{{.ID}}" {{sel (printf "%d" .ID) (printf "%d" $.Data.MenuID)}}>{{.Kode}} — {{.Nama}}</option>{{end}}</select></div>
+ <div class="col-md-4"><label class="form-label small mb-0">Dasar harga bahan</label><select class="form-select" name="dasar"><option value="rata" {{sel "RATA_RATA" .Data.Mode}}>Rata-rata tertimbang (stok)</option><option value="terakhir" {{sel "TERAKHIR" .Data.Mode}}>Harga pembelian terakhir</option></select></div>
+ <div class="col-md-2 d-grid"><button class="btn btn-brand">Hitung HPP</button></div></form>
+{{if .Data.Err}}<div class="alert alert-danger">{{.Data.Err}}</div>{{end}}
+{{with .Data.H}}
+<div class="row g-3 mb-3">
+ <div class="col-md-4"><div class="stat stat-g"><div class="stat-t">HPP Bahan Baku / Porsi</div><div class="stat-v">{{rp0 .PerPorsi}}</div><div class="stat-s">{{.Nama}} · resep v{{.Versi}}</div></div></div>
+ <div class="col-md-4"><div class="stat stat-b"><div class="stat-t">Harga Jual Saat Ini</div><div class="stat-v">{{if .HargaJual}}{{rp0 .HargaJual}}{{else}}—{{end}}</div><div class="stat-s">per porsi</div></div></div>
+ <div class="col-md-4"><div class="stat stat-y"><div class="stat-t">Selisih thd Biaya Bahan</div><div class="stat-v">{{if .Selisih}}{{rp0 .Selisih}}{{else}}—{{end}}</div><div class="stat-s">{{if .SelisihPersen}}{{num .SelisihPersen}}% dari harga jual, sebelum tenaga &amp; overhead{{end}}</div></div></div>
+</div>
+<form method="post" action="/hpp/simpan" class="mb-3"><input type="hidden" name="_csrf" value="{{$.CSRF}}"><input type="hidden" name="menu_id" value="{{.MenuID}}"><input type="hidden" name="dasar" value="{{.Dasar}}"><button class="btn btn-outline-brand">Simpan Snapshot HPP</button>
+ <span class="small text-muted ms-2">Snapshot menyimpan harga &amp; versi resep saat ini dan tidak berubah bila harga atau resep kelak berubah.</span></form>
+<div class="row g-3">
+ <div class="col-xl-5"><div class="panel"><h5>Rincian per Komponen</h5><table class="table table-sm app-table"><thead><tr><th>Komponen</th><th class="text-end">Jumlah</th><th class="text-end">Biaya / porsi</th></tr></thead><tbody>
+  {{range .Komponen}}<tr><td>{{.Kode}} — {{.Nama}}</td><td class="text-end">{{num .Qty}} {{.Satuan}}</td><td class="text-end">{{rp0 .Biaya}}</td></tr>{{end}}
+  <tr class="fw-bold"><td colspan="2">Total HPP / porsi</td><td class="text-end">{{rp0 .PerPorsi}}</td></tr></tbody></table>
+  <p class="small text-muted mb-0">Biaya komponen = biaya seluruh bahan dalam resepnya (termasuk sub-komponen) × proporsi yang dipakai per porsi menu.</p></div></div>
+ <div class="col-xl-7"><div class="panel"><h5>Rincian Bahan Baku per Porsi</h5><table class="table table-sm app-table"><thead><tr><th>Bahan</th><th class="text-end">Jumlah</th><th class="text-end">Harga/sat.</th><th class="text-end">Biaya</th></tr></thead><tbody>
+  {{range .Bahan}}<tr><td>{{.Kode}} — {{.Nama}}</td><td class="text-end">{{num2 .Qty}} {{.Satuan}}</td><td class="text-end">{{rp .HargaSatuan}}</td><td class="text-end">{{rp .Biaya}}</td></tr>{{end}}</tbody></table></div></div>
+</div>
+{{end}}
+<div class="row g-3 mt-1">
+ {{if .Data.Snap}}<div class="col-xl-6"><div class="panel"><h5>Riwayat Snapshot Menu Ini</h5><table class="table table-sm app-table"><thead><tr><th>Waktu</th><th>Dasar harga</th><th class="text-end">HPP / porsi</th><th>Resep</th></tr></thead><tbody>
+  {{range .Data.Snap}}<tr><td><a href="/hpp/snapshot/{{.ID}}">{{tglw .Waktu}}</a></td><td>{{if eq .Dasar "TERAKHIR"}}Harga terakhir{{else}}Rata-rata{{end}}</td><td class="text-end">{{rp0 .HPP}}</td><td>v{{.Versi}}</td></tr>{{end}}</tbody></table></div></div>{{end}}
+ <div class="col-xl-6"><div class="panel"><h5>Snapshot Terbaru (semua menu)</h5><table class="table table-sm app-table"><thead><tr><th>Menu</th><th>Waktu</th><th class="text-end">HPP / porsi</th></tr></thead><tbody>
+  {{range .Data.Semua}}<tr><td>{{.MenuNama}}</td><td><a href="/hpp/snapshot/{{.ID}}">{{tglw .Waktu}}</a></td><td class="text-end">{{rp0 .HPP}}</td></tr>{{else}}<tr><td colspan="3" class="text-muted text-center">Belum ada snapshot.</td></tr>{{end}}</tbody></table></div></div>
+</div>
+{{end}}

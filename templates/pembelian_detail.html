@@ -1,0 +1,9 @@
+{{define "content"}}
+{{template "stokTabs" "pembelian"}}
+<div class="d-flex gap-2 mb-3"><a class="btn btn-outline-brand btn-sm" href="/pembelian">← Daftar pembelian</a></div>
+<div class="row g-3 mb-3"><div class="col-md-4"><div class="stat stat-g"><div class="stat-t">{{.Data.P.No}}</div><div class="stat-v sm">{{tgl .Data.P.Tanggal}}</div><div class="stat-s">dicatat oleh {{.Data.P.User}}</div></div></div>
+<div class="col-md-4"><div class="stat stat-y"><div class="stat-t">Pemasok</div><div class="stat-v sm">{{if .Data.P.Pemasok}}{{.Data.P.Pemasok}}{{else}}—{{end}}</div><div class="stat-s">{{.Data.P.Catatan}}</div></div></div>
+<div class="col-md-4"><div class="stat stat-b"><div class="stat-t">Total Pembelian</div><div class="stat-v sm">{{rp0 .Data.P.Total}}</div><div class="stat-s">{{len .Data.Items}} bahan</div></div></div></div>
+<div class="panel p-0 table-responsive"><table class="table align-middle app-table mb-0"><thead><tr><th>Bahan</th><th class="text-end">Jumlah</th><th class="text-end">Harga / kemasan</th><th class="text-end">Subtotal</th><th class="text-end">Masuk stok</th></tr></thead><tbody>
+{{range .Data.Items}}<tr><td>{{.Kode}} — {{.Nama}}</td><td class="text-end">{{num .Jml}} {{.SatuanBeli}}</td><td class="text-end">{{rp .Harga}}</td><td class="text-end">{{rp0 .Subtotal}}</td><td class="text-end">+ {{num .QtyDasar}} {{.SatuanDasar}}</td></tr>{{end}}</tbody></table></div>
+{{end}}

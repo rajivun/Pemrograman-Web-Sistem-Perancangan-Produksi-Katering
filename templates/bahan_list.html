@@ -1,0 +1,27 @@
+{{define "content"}}
+<div class="tabs"><a class="active" href="/bahan">Bahan Baku</a><a href="/satuan">Satuan &amp; Konversi</a><a href="/laporan/harga">Riwayat Harga</a></div>
+<form method="get" class="row g-2 mb-3 align-items-end">
+  <div class="col-md-4"><input type="search" class="form-control" name="q" value="{{.Data.Q}}" placeholder="Cari kode / nama bahan…"></div>
+  <div class="col-md-3"><select class="form-select" name="kategori"><option value="">Semua kategori</option>
+    {{range .Data.Kategori}}<option {{sel . $.Data.Kat}}>{{.}}</option>{{end}}</select></div>
+  <div class="col-md-2"><select class="form-select" name="status">
+    <option value="">Aktif</option><option value="nonaktif" {{sel "nonaktif" .Data.Status}}>Nonaktif</option><option value="semua" {{sel "semua" .Data.Status}}>Semua</option></select></div>
+  <div class="col-md-1 d-grid"><button class="btn btn-outline-brand">Cari</button></div>
+  <div class="col-md-2 d-grid"><a class="btn btn-brand" href="/bahan/baru">+ Tambah Bahan</a></div>
+</form>
+<div class="table-responsive panel p-0">
+<table class="table align-middle app-table mb-0">
+  <thead><tr><th>Kode</th><th>Nama Bahan</th><th>Kategori</th><th>Satuan Beli</th><th class="text-end">Harga Beli</th><th class="text-end">Stok</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {{range .Data.Rows}}<tr>
+    <td>{{.Kode}}</td><td><a href="/bahan/{{.ID}}">{{.Nama}}</a></td><td>{{.Kategori}}</td>
+    <td>{{.SatuanBeli}} @ {{num .IsiKemasan}} {{.SatuanDasar}}</td>
+    <td class="text-end">{{rp .HargaKemasan}}</td>
+    <td class="text-end">{{num .Stok}} {{.SatuanDasar}}</td>
+    <td>{{if not .Aktif}}<span class="badge-s b-mute">Nonaktif</span>{{else if .Rendah}}<span class="badge-s b-warn">Menipis</span>{{else}}<span class="badge-s b-ok">Cukup</span>{{end}}</td>
+    <td class="text-nowrap"><a href="/bahan/{{.ID}}">Lihat</a> · <a href="/bahan/{{.ID}}/ubah">Ubah</a></td>
+  </tr>{{else}}<tr><td colspan="8" class="text-center text-muted py-4">Tidak ada bahan yang cocok.</td></tr>{{end}}
+  </tbody>
+</table></div>
+<p class="small text-muted mt-2">Stok ditampilkan dalam satuan dasar bahan. Harga beli adalah harga per kemasan terakhir.</p>
+{{end}}

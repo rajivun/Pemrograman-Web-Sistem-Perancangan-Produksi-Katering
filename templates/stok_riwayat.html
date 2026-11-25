@@ -1,0 +1,14 @@
+{{define "content"}}
+{{template "stokTabs" "riwayat"}}
+<form method="get" class="row g-2 mb-3 align-items-end">
+ <div class="col-md-4"><label class="form-label small mb-0">Bahan</label><select class="form-select" name="bahan"><option value="">Semua bahan</option>{{range .Data.Bahan}}<option value="{{.ID}}" {{sel (printf "%d" .ID) ($.Data.Q.Get "bahan")}}>{{.Kode}} — {{.Nama}}</option>{{end}}</select></div>
+ <div class="col-md-3"><label class="form-label small mb-0">Dari</label><input type="date" class="form-control" name="dari" value="{{.Data.Q.Get "dari"}}"></div>
+ <div class="col-md-3"><label class="form-label small mb-0">Sampai</label><input type="date" class="form-control" name="sampai" value="{{.Data.Q.Get "sampai"}}"></div>
+ <div class="col-md-2 d-grid"><button class="btn btn-outline-brand">Tampilkan</button></div></form>
+<div class="panel p-0 table-responsive"><table class="table table-sm align-middle app-table mb-0"><thead><tr><th>Tanggal</th><th>Bahan</th><th>Jenis</th><th class="text-end">Jumlah</th><th class="text-end">Saldo</th><th class="text-end">Harga/sat.</th><th>Referensi</th><th>Oleh</th></tr></thead><tbody>
+{{range .Data.Rows}}<tr><td>{{tgl .Tanggal}}</td><td>{{.BahanKode}} — {{.BahanNama}}</td><td><span class="badge-s {{cls (status .Jenis)}}">{{lbl (status .Jenis)}}</span></td>
+ <td class="text-end {{if neg .Qty}}text-danger{{end}}">{{if pos .Qty}}+{{end}}{{num .Qty}} {{.SatuanDasar}}</td><td class="text-end">{{num .SaldoSetelah}}</td><td class="text-end">{{num2 .HargaSatuan}}</td>
+ <td>{{if eq .RefTipe "PEMBELIAN"}}<a href="/pembelian/{{.RefID}}">pembelian #{{.RefID}}</a>{{else if eq .RefTipe "PRODUKSI"}}produksi #{{.RefID}}{{else}}{{.Alasan}}{{end}}</td><td>{{.User}}</td></tr>
+{{else}}<tr><td colspan="8" class="text-center text-muted py-4">Tidak ada transaksi.</td></tr>{{end}}</tbody></table></div>
+<p class="small text-muted mt-2">Menampilkan maksimal 300 transaksi terbaru. Riwayat tidak dapat diubah atau dihapus.</p>
+{{end}}

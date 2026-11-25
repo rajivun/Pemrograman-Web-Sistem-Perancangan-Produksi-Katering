@@ -1,0 +1,28 @@
+{{define "content"}}
+<div class="panel form-narrow">
+<form method="post" action="{{if .Data.Edit}}/bahan/{{.Data.Bahan.ID}}/ubah{{else}}/bahan/baru{{end}}" autocomplete="off">
+  <input type="hidden" name="_csrf" value="{{.CSRF}}">
+  <div class="row g-3">
+    <div class="col-md-4"><label class="form-label">Kode bahan</label><input class="form-control" name="kode" value="{{.Form.Get "kode"}}" maxlength="20" required></div>
+    <div class="col-md-8"><label class="form-label">Nama bahan</label><input class="form-control" name="nama" value="{{.Form.Get "nama"}}" maxlength="100" required></div>
+    <div class="col-md-6"><label class="form-label">Kategori</label><input class="form-control" name="kategori" value="{{.Form.Get "kategori"}}" maxlength="40" required></div>
+    <div class="col-md-6"><label class="form-label">Satuan dasar (stok &amp; resep)</label>
+      <select class="form-select" name="satuan_dasar" required>{{range .Data.Units}}<option value="{{.Kode}}" {{sel .Kode ($.Form.Get "satuan_dasar")}}>{{.Kode}} — {{.Nama}}</option>{{end}}</select>
+      <div class="form-text">Hanya satuan dasar (g, mL, pcs, butir). Satuan lain dikonversi otomatis.</div></div>
+    <div class="col-md-6"><label class="form-label">Satuan pembelian</label><input class="form-control" name="satuan_beli" value="{{.Form.Get "satuan_beli"}}" maxlength="30" placeholder="karung, pouch, kg…" required></div>
+    <div class="col-md-6"><label class="form-label">Isi per kemasan (dalam satuan dasar)</label><input class="form-control" name="isi_kemasan" value="{{.Form.Get "isi_kemasan"}}" inputmode="decimal" placeholder="mis. 5000" required></div>
+    <div class="col-md-6"><label class="form-label">Densitas (g per mL) — opsional</label><input class="form-control" name="densitas" value="{{.Form.Get "densitas"}}" inputmode="decimal" placeholder="mis. 0,92">
+      <div class="form-text">Wajib diisi bila resep memakai satuan berat untuk bahan cair (atau sebaliknya).</div></div>
+    <div class="col-md-6"><label class="form-label">Stok minimum</label><input class="form-control" name="stok_min" value="{{.Form.Get "stok_min"}}" inputmode="decimal" placeholder="0"></div>
+    {{if not .Data.Edit}}
+    <div class="col-md-6"><label class="form-label">Harga per kemasan (Rp)</label><input class="form-control" name="harga" value="{{.Form.Get "harga"}}" inputmode="decimal" required></div>
+    <div class="col-md-6"><label class="form-label">Stok awal (satuan dasar) — opsional</label><input class="form-control" name="stok_awal" value="{{.Form.Get "stok_awal"}}" inputmode="decimal" placeholder="0">
+      <div class="form-text">Dicatat sebagai transaksi saldo awal di riwayat stok.</div></div>
+    {{else}}
+    <div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" name="aktif" value="1" id="aktif" {{chk (eq (.Form.Get "aktif") "1")}}><label class="form-check-label" for="aktif">Bahan aktif</label></div>
+      <div class="form-text">Stok dan harga tidak diubah di sini; gunakan pembelian, penyesuaian stok, atau ubah harga.</div></div>
+    {{end}}
+  </div>
+  <div class="mt-4 d-flex gap-2"><button class="btn btn-brand" type="submit">Simpan</button><a class="btn btn-light" href="{{if .Data.Edit}}/bahan/{{.Data.Bahan.ID}}{{else}}/bahan{{end}}">Batal</a></div>
+</form></div>
+{{end}}

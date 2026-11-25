@@ -1,0 +1,18 @@
+{{define "content"}}
+<form method="get" class="row g-2 mb-3 align-items-end no-print"><div class="col-md-4"><label class="form-label small mb-0">Tanggal produksi (yang sudah selesai)</label><select class="form-select" name="tanggal">{{range .Data.Selesai}}<option value="{{.}}" {{sel . $.Data.Tgl}}>{{tgl .}}</option>{{end}}</select></div>
+ <div class="col-md-2 d-grid"><button class="btn btn-outline-brand">Tampilkan</button></div><div class="col-md-2 d-grid"><button type="button" class="btn btn-light" data-print>Cetak</button></div></form>
+{{if not .Data.L}}<div class="panel text-center text-muted py-5">Belum ada produksi yang dicatat pemakaiannya. Catat pemakaian dari halaman <a href="/produksi">Perencanaan Produksi</a>.</div>
+{{else}}{{with .Data.L}}
+<div class="row g-3 mb-3">
+ <div class="col-md-3"><div class="stat stat-g"><div class="stat-t">Bahan terpakai</div><div class="stat-v">{{len .Rows}}</div><div class="stat-s">produksi {{tgl .Tanggal}}</div></div></div>
+ <div class="col-md-3"><div class="stat stat-r"><div class="stat-t">Pemakaian lebih</div><div class="stat-v">{{.Lebih}}</div><div class="stat-s">melebihi rencana</div></div></div>
+ <div class="col-md-3"><div class="stat stat-y"><div class="stat-t">Pemakaian kurang</div><div class="stat-v">{{.Kurang}}</div><div class="stat-s">di bawah rencana</div></div></div>
+ <div class="col-md-3"><div class="stat stat-b"><div class="stat-t">Selisih biaya bahan</div><div class="stat-v sm">{{if pos .TotalSelisihBiaya}}+{{end}}{{rp0 .TotalSelisihBiaya}}</div><div class="stat-s">rencana {{rp0 .TotalBiayaRencana}} → aktual {{rp0 .TotalBiayaAktual}}</div></div></div>
+</div>
+<div class="panel p-0 table-responsive"><table class="table align-middle app-table mb-0"><thead><tr><th>Bahan</th><th class="text-end">Rencana</th><th class="text-end">Aktual</th><th class="text-end">Selisih</th><th class="text-end">Selisih %</th><th>Keterangan</th><th class="text-end">Biaya Aktual</th><th class="text-end">Selisih Biaya</th></tr></thead><tbody>
+{{range .Rows}}<tr><td>{{.Kode}} — {{.Nama}}</td><td class="text-end">{{num2 .Rencana}} {{.Satuan}}</td><td class="text-end">{{num2 .Aktual}} {{.Satuan}}</td>
+ <td class="text-end {{if pos .Selisih}}text-danger{{else if neg .Selisih}}text-warning{{end}}">{{if pos .Selisih}}+{{end}}{{num2 .Selisih}}</td><td class="text-end">{{if .Persen}}{{if pos .Persen}}+{{end}}{{num .Persen}}%{{end}}</td>
+ <td><span class="badge-s {{cls (status .Ket)}}">{{lbl (status .Ket)}}</span></td><td class="text-end">{{rp0 .BiayaAktual}}</td><td class="text-end">{{if pos .SelisihBiaya}}+{{end}}{{rp0 .SelisihBiaya}}</td></tr>{{end}}</tbody></table></div>
+<p class="small text-muted mt-2">Rencana = kebutuhan kotor hasil perhitungan resep. Aktual = pemakaian yang dicatat saat produksi selesai. Biaya memakai harga rata-rata bahan saat pemakaian dicatat.</p>
+{{end}}{{end}}
+{{end}}

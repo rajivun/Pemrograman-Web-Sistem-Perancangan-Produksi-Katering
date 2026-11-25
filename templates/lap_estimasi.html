@@ -1,0 +1,10 @@
+{{define "content"}}
+<form method="get" class="row g-2 mb-3 align-items-end no-print"><div class="col-md-5"><label class="form-label small mb-0">Pesanan</label><select class="form-select" name="pesanan"><option value="">— pilih pesanan —</option>{{range .Data.Orders}}<option value="{{.ID}}" {{sel (printf "%d" .ID) (printf "%d" $.Data.Sel)}}>{{.No}} — {{.Pelanggan}} ({{num .TotalPorsi}} porsi)</option>{{end}}</select></div>
+ <div class="col-md-3"><label class="form-label small mb-0">Dasar harga</label><select class="form-select" name="dasar"><option value="rata" {{sel "RATA_RATA" .Data.Mode}}>Rata-rata tertimbang</option><option value="terakhir" {{sel "TERAKHIR" .Data.Mode}}>Harga terakhir</option></select></div>
+ <div class="col-md-2 d-grid"><button class="btn btn-brand">Hitung</button></div></form>
+{{if .Data.Err}}<div class="alert alert-danger">{{.Data.Err}}</div>{{end}}
+{{if .Data.P}}<div class="note warn">Estimasi biaya <strong>bahan baku saja</strong> untuk pesanan {{.Data.P.No}} ({{.Data.P.Pelanggan}}, {{num .Data.P.TotalPorsi}} porsi). Bukan pengurangan stok.</div>
+<div class="stat stat-g mb-3"><div class="stat-t">Estimasi total biaya bahan</div><div class="stat-v">{{rp0 .Data.Total}}</div></div>
+<div class="panel p-0 table-responsive"><table class="table align-middle app-table mb-0"><thead><tr><th>Bahan</th><th class="text-end">Kebutuhan</th><th class="text-end">Harga/sat.</th><th class="text-end">Biaya</th></tr></thead><tbody>
+{{range .Data.Rincian}}<tr><td>{{.Kode}} — {{.Nama}}</td><td class="text-end">{{num2 .Qty}} {{.Satuan}}</td><td class="text-end">{{rp .HargaSatuan}}</td><td class="text-end">{{rp0 .Biaya}}</td></tr>{{end}}</tbody></table></div>{{end}}
+{{end}}

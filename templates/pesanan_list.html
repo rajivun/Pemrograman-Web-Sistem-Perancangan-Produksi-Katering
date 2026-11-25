@@ -1,0 +1,22 @@
+{{define "content"}}
+{{template "pesananTabs" "pesanan"}}
+<form method="get" class="row g-2 mb-3 align-items-end">
+  <div class="col-md-3"><input type="search" class="form-control" name="q" value="{{.Data.Q.Get "q"}}" placeholder="Cari no. pesanan / pelanggan…"></div>
+  <div class="col-md-2"><select class="form-select" name="status"><option value="">Semua status</option>
+    <option value="DIKONFIRMASI" {{sel "DIKONFIRMASI" (.Data.Q.Get "status")}}>Dikonfirmasi</option><option value="DIPRODUKSI" {{sel "DIPRODUKSI" (.Data.Q.Get "status")}}>Diproduksi</option>
+    <option value="DIBATALKAN" {{sel "DIBATALKAN" (.Data.Q.Get "status")}}>Dibatalkan</option></select></div>
+  <div class="col-md-2"><label class="form-label small mb-0">Acara dari</label><input type="date" class="form-control" name="dari" value="{{.Data.Q.Get "dari"}}"></div>
+  <div class="col-md-2"><label class="form-label small mb-0">sampai</label><input type="date" class="form-control" name="sampai" value="{{.Data.Q.Get "sampai"}}"></div>
+  <div class="col-md-1 d-grid"><button class="btn btn-outline-brand">Cari</button></div>
+  <div class="col-md-2 d-grid"><a class="btn btn-brand" href="/pesanan/baru">+ Pesanan Baru</a></div>
+</form>
+<div class="note warn">Aturan: pesanan hanya dapat diubah sampai <strong>H-2</strong> sebelum tanggal acara (tepat H-2 masih boleh). Setelah itu terkunci; perubahan hanya dengan otorisasi khusus beserta alasan. Hari ini: {{tgl .Data.Hari}}.</div>
+<div class="table-responsive panel p-0"><table class="table align-middle app-table mb-0">
+ <thead><tr><th>No. Pesanan</th><th>Pelanggan</th><th>Tgl Acara</th><th>Tgl Produksi</th><th>Layanan</th><th class="text-end">Porsi</th><th>Ubah s.d. (H-2)</th><th>Status</th><th></th></tr></thead><tbody>
+ {{range .Data.Rows}}<tr><td><a href="/pesanan/{{.ID}}">{{.No}}</a></td><td>{{.Pelanggan}}</td><td>{{tgl .TglAcara}}</td><td>{{tgl .TglProduksi}}</td><td>{{jenis .Jenis}}</td><td class="text-end">{{num .TotalPorsi}}</td>
+  <td>{{if eq .Status "DIKONFIRMASI"}}{{if .Terkunci}}<span class="badge-s b-danger">Terkunci</span> <small class="text-muted">{{tgl .BatasUbah}}</small>{{else}}{{tgl .BatasUbah}}{{end}}{{else}}—{{end}}</td>
+  <td><span class="badge-s {{cls (status .Status)}}">{{lbl (status .Status)}}</span></td>
+  <td class="text-nowrap"><a href="/pesanan/{{.ID}}">Lihat</a>{{if eq .Status "DIKONFIRMASI"}} · <a href="/pesanan/{{.ID}}/ubah">Ubah</a>{{end}}</td></tr>
+ {{else}}<tr><td colspan="9" class="text-center text-muted py-4">Tidak ada pesanan.</td></tr>{{end}}
+</tbody></table></div>
+{{end}}

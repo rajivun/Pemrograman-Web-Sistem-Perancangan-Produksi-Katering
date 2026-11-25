@@ -1,0 +1,11 @@
+{{define "content"}}
+{{template "pesananTabs" "pelanggan"}}
+<div class="row g-3"><div class="col-xl-8"><div class="panel p-0 table-responsive"><table class="table align-middle app-table mb-0"><thead><tr><th>Nama</th><th>Jenis</th><th>Telepon</th><th>Alamat</th></tr></thead><tbody>
+{{range .Data}}<tr><td>{{.Nama}}</td><td>{{if eq .Tipe "KANTOR"}}Kantor{{else}}Keluarga{{end}}</td><td>{{.Telepon}}</td><td>{{.Alamat}}</td></tr>{{else}}<tr><td colspan="4" class="text-muted text-center py-3">Belum ada pelanggan.</td></tr>{{end}}</tbody></table></div></div>
+<div class="col-xl-4"><div class="panel"><h5>Tambah Pelanggan</h5><form method="post" action="/pelanggan"><input type="hidden" name="_csrf" value="{{.CSRF}}">
+ <div class="mb-2"><label class="form-label small mb-0">Nama</label><input class="form-control" name="nama" maxlength="100" required></div>
+ <div class="mb-2"><label class="form-label small mb-0">Jenis</label><select class="form-select" name="tipe"><option value="KELUARGA">Keluarga</option><option value="KANTOR">Kantor</option></select></div>
+ <div class="mb-2"><label class="form-label small mb-0">Telepon</label><input class="form-control" name="telepon" maxlength="30"></div>
+ <div class="mb-3"><label class="form-label small mb-0">Alamat</label><input class="form-control" name="alamat" maxlength="255"></div>
+ <button class="btn btn-brand">Simpan</button></form></div></div></div>
+{{end}}

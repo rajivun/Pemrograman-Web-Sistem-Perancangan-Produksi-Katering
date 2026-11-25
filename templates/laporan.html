@@ -1,0 +1,14 @@
+{{define "content"}}
+<p class="text-muted">Pilih laporan. Semua laporan membaca data langsung dari database.</p>
+<div class="row g-3">
+ {{template "lapcard" (list "1" "Kebutuhan Bahan per Tanggal Produksi" "Kebutuhan kotor, stok, kebutuhan bersih." "/kebutuhan")}}
+ {{template "lapcard" (list "2" "Daftar Belanja per Tanggal Produksi" "Bahan yang kurang dalam satuan pembelian beserta estimasi biaya." "/kebutuhan")}}
+ {{template "lapcard" (list "3" "Pemakaian Aktual vs Rencana" "Selisih pemakaian bahan dan biayanya." "/laporan/pemakaian")}}
+ {{template "lapcard" (list "4" "Riwayat Pembelian Bahan" "Daftar pembelian per rentang tanggal." "/laporan/pembelian")}}
+ {{template "lapcard" (list "5" "Riwayat Perubahan Harga" "Seluruh perubahan harga beli bahan." "/laporan/harga")}}
+ {{template "lapcard" (list "6" "Stok Bahan Baku & Nilai Persediaan" "Saldo terkini, cadangan, dan nilai persediaan." "/stok")}}
+ {{template "lapcard" (list "7" "HPP per Porsi Setiap Menu" "HPP bahan baku beserta rinciannya." "/hpp")}}
+ {{template "lapcard" (list "8" "Estimasi Biaya Bahan per Pesanan" "Total biaya bahan baku untuk satu pesanan." "/laporan/estimasi")}}
+</div>
+{{end}}
+{{define "lapcard"}}<div class="col-md-6 col-xl-3"><a class="lapcard" href="{{index . 3}}"><span class="lapnum">{{index . 0}}</span><strong>{{index . 1}}</strong><small>{{index . 2}}</small></a></div>{{end}}

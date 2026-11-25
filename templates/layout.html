@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Title}} | Dapur Ibu</title>
+  <link rel="stylesheet" href="/static/vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="/static/css/app.css">
+  <script src="/static/js/app.js" defer></script>
+</head>
+<body class="app-body">
+<aside class="sidebar">
+  <div class="brand"><span class="brand-logo">DI</span>
+    <div><div class="brand-name">Dapur Ibu</div><div class="brand-sub">Perencanaan Produksi</div></div></div>
+  <nav class="side-nav">
+    <a class="side-item{{if eq .Active "dashboard"}} active{{end}}" href="/dashboard">Dashboard</a>
+    <a class="side-item{{if eq .Active "bahan"}} active{{end}}" href="/bahan">Bahan Baku</a>
+    <a class="side-item{{if eq .Active "menu"}} active{{end}}" href="/menu">Menu &amp; Resep</a>
+    <a class="side-item{{if eq .Active "pesanan"}} active{{end}}" href="/pesanan">Pesanan</a>
+    <a class="side-item{{if eq .Active "produksi"}} active{{end}}" href="/produksi">Perencanaan Produksi</a>
+    <a class="side-item{{if eq .Active "kebutuhan"}} active{{end}}" href="/kebutuhan">Kebutuhan Bahan</a>
+    <a class="side-item{{if eq .Active "pembelian"}} active{{end}}" href="/pembelian">Pembelian &amp; Persediaan</a>
+    <a class="side-item{{if eq .Active "hpp"}} active{{end}}" href="/hpp">Perhitungan HPP</a>
+    <a class="side-item{{if eq .Active "laporan"}} active{{end}}" href="/laporan">Laporan</a>
+  </nav>
+</aside>
+<div class="main">
+  <header class="topbar">
+    <div><div class="page-title">{{.Title}}</div></div>
+    <div class="topbar-user">
+      <span class="avatar">{{initial .User.Nama}}</span>
+      <div class="who"><strong>{{.User.Nama}}</strong><small>{{.User.Email}}</small></div>
+      <form method="post" action="/logout" class="m-0">
+        <input type="hidden" name="_csrf" value="{{.CSRF}}">
+        <button type="submit" class="btn btn-outline-brand btn-sm">Keluar</button>
+      </form>
+    </div>
+  </header>
+  <main class="content">
+    {{if .FlashMsg}}<div class="alert alert-{{.FlashKind}} py-2" role="alert">{{.FlashMsg}}</div>{{end}}
+    {{template "content" .}}
+  </main>
+</div>
+</body>
+</html>
+
+{{define "resepTabs"}}<div class="tabs"><a class="{{if eq . "menu"}}active{{end}}" href="/menu">Menu</a><a class="{{if eq . "komponen"}}active{{end}}" href="/komponen">Komponen (Bahan Olahan)</a></div>{{end}}
+{{define "stokTabs"}}<div class="tabs"><a class="{{if eq . "pembelian"}}active{{end}}" href="/pembelian">Pembelian</a><a class="{{if eq . "saldo"}}active{{end}}" href="/stok">Saldo Stok &amp; Penyesuaian</a><a class="{{if eq . "riwayat"}}active{{end}}" href="/stok/riwayat">Riwayat Transaksi</a></div>{{end}}
+{{define "pesananTabs"}}<div class="tabs"><a class="{{if eq . "pesanan"}}active{{end}}" href="/pesanan">Pesanan</a><a class="{{if eq . "pelanggan"}}active{{end}}" href="/pelanggan">Pelanggan</a></div>{{end}}

@@ -1,0 +1,35 @@
+{{define "content"}}
+<div class="tabs"><a href="/bahan">Bahan Baku</a><a class="active" href="/satuan">Satuan &amp; Konversi</a><a href="/laporan/harga">Riwayat Harga</a></div>
+<div class="row g-3">
+  <div class="col-xl-7"><div class="panel">
+    <h5>Daftar Satuan</h5>
+    <table class="table table-sm align-middle app-table"><thead><tr><th>Kode</th><th>Nama</th><th>Dimensi</th><th class="text-end">Faktor ke satuan dasar</th><th></th></tr></thead><tbody>
+    {{range .Data.Units}}<tr><td><strong>{{.Kode}}</strong></td><td>{{.Nama}}</td><td>{{.Dimensi}}</td><td class="text-end">{{num .Faktor}}</td>
+      <td><form method="post" action="/satuan/{{.Kode}}/hapus" class="m-0" data-confirm="Hapus satuan {{.Kode}}?"><input type="hidden" name="_csrf" value="{{$.CSRF}}"><button class="btn btn-link btn-sm text-danger p-0">Hapus</button></form></td></tr>{{end}}
+    </tbody></table>
+    <h6 class="mt-4">Tambah satuan</h6>
+    <form method="post" action="/satuan" class="row g-2 align-items-end"><input type="hidden" name="_csrf" value="{{.CSRF}}">
+      <div class="col-sm-2"><label class="form-label small mb-0">Kode</label><input class="form-control form-control-sm" name="kode" maxlength="10" required></div>
+      <div class="col-sm-3"><label class="form-label small mb-0">Nama</label><input class="form-control form-control-sm" name="nama" required></div>
+      <div class="col-sm-3"><label class="form-label small mb-0">Dimensi</label><select class="form-select form-select-sm" name="dimensi"><option>MASSA</option><option>VOLUME</option><option>JUMLAH</option></select></div>
+      <div class="col-sm-2"><label class="form-label small mb-0">Faktor</label><input class="form-control form-control-sm" name="faktor" inputmode="decimal" required></div>
+      <div class="col-sm-2 d-grid"><button class="btn btn-brand btn-sm">Tambah</button></div>
+    </form>
+    <p class="small text-muted mt-2 mb-0">Faktor = jumlah satuan dasar (g, mL, atau pcs) dalam 1 satuan ini. Satuan yang masih dipakai tidak dapat dihapus.</p>
+  </div></div>
+  <div class="col-xl-5"><div class="panel">
+    <h5>Alat Konversi Satuan</h5>
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-4"><label class="form-label small mb-0">Jumlah</label><input class="form-control" name="qty" value="{{.Data.Q.Get "qty"}}" inputmode="decimal" required></div>
+      <div class="col-4"><label class="form-label small mb-0">Dari</label><select class="form-select" name="dari">{{range .Data.Units}}<option {{sel .Kode ($.Data.Q.Get "dari")}}>{{.Kode}}</option>{{end}}</select></div>
+      <div class="col-4"><label class="form-label small mb-0">Ke</label><select class="form-select" name="ke">{{range .Data.Units}}<option {{sel .Kode ($.Data.Q.Get "ke")}}>{{.Kode}}</option>{{end}}</select></div>
+      <div class="col-8"><label class="form-label small mb-0">Bahan (untuk densitas, opsional)</label><select class="form-select" name="bahan"><option value="">— tidak ada —</option>
+        {{range .Data.Bahan}}<option value="{{.ID}}" {{sel (printf "%d" .ID) ($.Data.Q.Get "bahan")}}>{{.Nama}}{{if .Densitas}} ({{num .Densitas}} g/mL){{end}}</option>{{end}}</select></div>
+      <div class="col-4 d-grid"><button class="btn btn-brand">Konversi</button></div>
+    </form>
+    {{if .Data.Hasil}}<div class="alert alert-success mt-3 mb-0">{{.Data.Q.Get "qty"}} {{.Data.Q.Get "dari"}} = <strong>{{num .Data.Hasil}} {{.Data.Q.Get "ke"}}</strong></div>{{end}}
+    {{if .Data.Err}}<div class="alert alert-danger mt-3 mb-0">{{.Data.Err}}</div>{{end}}
+    <p class="small text-muted mt-3 mb-0">Konversi hanya untuk satuan sejenis. Berat ↔ volume (g ↔ mL) hanya jika bahan memiliki densitas.</p>
+  </div></div>
+</div>
+{{end}}

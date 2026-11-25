@@ -1,0 +1,10 @@
+{{define "content"}}
+<div class="d-flex gap-2 mb-3"><a class="btn btn-outline-brand btn-sm" href="/hpp?menu={{.Data.MenuID}}">← HPP {{.Data.MenuNama}}</a></div>
+<div class="note warn">Snapshot HPP <strong>bahan baku saja</strong> (cakupan: {{.Data.Cakupan}}). Nilai di bawah adalah nilai yang tersimpan pada {{tglw .Data.Waktu}} dan tidak dihitung ulang.</div>
+<div class="row g-3 mb-3"><div class="col-md-4"><div class="stat stat-g"><div class="stat-t">HPP / porsi</div><div class="stat-v">{{rp0 .Data.HPP}}</div><div class="stat-s">{{.Data.MenuKode}} — {{.Data.MenuNama}}</div></div></div>
+<div class="col-md-4"><div class="stat stat-b"><div class="stat-t">Dasar harga</div><div class="stat-v sm">{{if eq .Data.Dasar "TERAKHIR"}}Harga terakhir{{else}}Rata-rata tertimbang{{end}}</div><div class="stat-s">dihitung oleh {{.Data.User}}</div></div></div>
+<div class="col-md-4"><div class="stat stat-y"><div class="stat-t">Versi resep menu</div><div class="stat-v sm">v{{.Data.Versi}}</div><div class="stat-s">{{.Data.RincianVersi}}</div></div></div></div>
+<div class="row g-3"><div class="col-xl-5"><div class="panel"><h5>Per Komponen</h5><table class="table table-sm app-table"><thead><tr><th>Komponen</th><th class="text-end">Biaya / porsi</th></tr></thead><tbody>{{range .Data.Komponen}}<tr><td>{{.Kode}} — {{.Nama}}</td><td class="text-end">{{rp0 .Biaya}}</td></tr>{{end}}</tbody></table></div></div>
+<div class="col-xl-7"><div class="panel"><h5>Per Bahan Baku</h5><table class="table table-sm app-table"><thead><tr><th>Bahan</th><th class="text-end">Jumlah</th><th class="text-end">Harga/sat.</th><th class="text-end">Biaya</th></tr></thead><tbody>
+{{range .Data.Bahan}}<tr><td>{{.Kode}} — {{.Nama}}</td><td class="text-end">{{num2 .Qty}} {{.Satuan}}</td><td class="text-end">{{rp .HargaSatuan}}</td><td class="text-end">{{rp .Biaya}}</td></tr>{{end}}</tbody></table></div></div></div>
+{{end}}

@@ -1,0 +1,46 @@
+{{define "content"}}
+{{template "pesananTabs" "pesanan"}}
+{{with .Data.P}}
+<div class="d-flex flex-wrap gap-2 mb-3">
+ <a class="btn btn-outline-brand btn-sm" href="/pesanan">← Daftar pesanan</a>
+ {{if eq .Status "DIKONFIRMASI"}}<a class="btn btn-outline-brand btn-sm" href="/pesanan/{{.ID}}/ubah">Ubah pesanan</a>{{end}}
+ <a class="btn btn-outline-brand btn-sm" href="/produksi/{{.TglProduksi}}">Rencana produksi {{tgl .TglProduksi}}</a>
+</div>
+<div class="row g-3 mb-3">
+ <div class="col-md-4"><div class="stat stat-g"><div class="stat-t">{{.No}}</div><div class="stat-v sm">{{.Pelanggan}}</div><div class="stat-s">{{jenis .Jenis}} · <span class="badge-s {{cls (status .Status)}}">{{lbl (status .Status)}}</span></div></div></div>
+ <div class="col-md-4"><div class="stat stat-y"><div class="stat-t">Tanggal</div><div class="stat-v sm">Acara {{tgl .TglAcara}}</div><div class="stat-s">pesan {{tgl .TglPesan}} · produksi {{tgl .TglProduksi}}</div></div></div>
+ <div class="col-md-4"><div class="stat {{if .Terkunci}}stat-r{{else}}stat-b{{end}}"><div class="stat-t">Batas perubahan (H-2)</div><div class="stat-v sm">{{tgl .BatasUbah}}</div><div class="stat-s">{{if eq .Status "DIKONFIRMASI"}}{{if .Terkunci}}terkunci — hanya dengan otorisasi khusus{{else}}masih dapat diubah{{end}}{{else}}status akhir{{end}}</div></div></div>
+</div>
+{{if .Catatan}}<p class="text-muted">Catatan: {{.Catatan}}</p>{{end}}
+{{end}}
+<div class="row g-3">
+ <div class="col-xl-6">
+  <div class="panel mb-3"><h5>Menu Dipesan</h5>
+   <table class="table table-sm app-table"><thead><tr><th>Menu</th><th class="text-end">Porsi</th><th class="text-end">Harga jual</th></tr></thead><tbody>
+   {{range .Data.P.Items}}<tr><td>{{.Kode}} — {{.Nama}}</td><td class="text-end">{{num .Porsi}}</td><td class="text-end">{{if .HargaJual}}{{rp0 .HargaJual}}{{else}}—{{end}}</td></tr>{{end}}
+   <tr class="fw-bold"><td>Total</td><td class="text-end">{{num .Data.P.TotalPorsi}}</td><td></td></tr></tbody></table>
+  </div>
+  <div class="panel mb-3"><div class="d-flex justify-content-between"><h5>Estimasi Biaya Bahan Baku</h5>
+    <div class="small"><a href="?dasar=rata">rata-rata</a> · <a href="?dasar=terakhir">harga terakhir</a></div></div>
+   {{if .Data.EstErr}}<div class="alert alert-danger">{{.Data.EstErr}}</div>{{else}}
+   <div class="fs-4 fw-bold text-success mb-2">{{rp0 .Data.Total}} <small class="text-muted fs-6">(dasar {{if eq .Data.Mode "TERAKHIR"}}harga terakhir{{else}}rata-rata tertimbang{{end}})</small></div>
+   <table class="table table-sm app-table"><thead><tr><th>Bahan</th><th class="text-end">Kebutuhan</th><th class="text-end">Harga/sat.</th><th class="text-end">Biaya</th></tr></thead><tbody>
+   {{range .Data.Rincian}}<tr><td>{{.Nama}}</td><td class="text-end">{{num2 .Qty}} {{.Satuan}}</td><td class="text-end">{{rp .HargaSatuan}}</td><td class="text-end">{{rp0 .Biaya}}</td></tr>{{end}}</tbody></table>
+   <p class="small text-muted mb-0">Hanya biaya bahan baku (tanpa tenaga kerja, gas, dan overhead). Ini estimasi, bukan pengurangan stok.</p>{{end}}
+  </div>
+ </div>
+ <div class="col-xl-6">
+  <div class="panel mb-3"><h5>Riwayat Perubahan</h5>
+   <table class="table table-sm align-middle app-table"><thead><tr><th>Waktu</th><th>Oleh</th><th>Aksi</th><th>Perubahan</th></tr></thead><tbody>
+   {{range .Data.P.Riwayat}}<tr><td class="text-nowrap">{{tglw .Waktu}}</td><td>{{.User}}</td><td>{{.Aksi}}{{if .Khusus}} <span class="badge-s b-warn">otorisasi khusus</span>{{end}}</td>
+     <td>{{.Ringkasan}}{{if .Alasan}}<div class="small text-muted">Alasan: {{.Alasan}}</div>{{end}}</td></tr>{{end}}</tbody></table></div>
+  {{if eq .Data.P.Status "DIKONFIRMASI"}}
+  <div class="panel"><h5>Batalkan Pesanan</h5>
+   <form method="post" action="/pesanan/{{.Data.P.ID}}/batal" data-confirm="Batalkan pesanan ini?"><input type="hidden" name="_csrf" value="{{.CSRF}}">
+    <input class="form-control mb-2" name="alasan" placeholder="Alasan pembatalan (wajib)" maxlength="255" required>
+    {{if .Data.P.Terkunci}}<div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="otorisasi" value="1" id="otb"><label class="form-check-label" for="otb">Otorisasi khusus (batas H-2 sudah lewat)</label></div>{{end}}
+    <button class="btn btn-outline-danger btn-sm">Batalkan Pesanan</button>
+    <p class="small text-muted mt-2 mb-0">Pesanan batal tidak ikut perhitungan kebutuhan bahan.</p></form></div>{{end}}
+ </div>
+</div>
+{{end}}

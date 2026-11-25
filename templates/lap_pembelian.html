@@ -1,0 +1,8 @@
+{{define "content"}}
+<form method="get" class="row g-2 mb-3 align-items-end no-print"><div class="col-md-3"><label class="form-label small mb-0">Dari</label><input type="date" class="form-control" name="dari" value="{{.Data.Q.Get "dari"}}"></div>
+ <div class="col-md-3"><label class="form-label small mb-0">Sampai</label><input type="date" class="form-control" name="sampai" value="{{.Data.Q.Get "sampai"}}"></div>
+ <div class="col-md-2 d-grid"><button class="btn btn-outline-brand">Tampilkan</button></div><div class="col-md-2 d-grid"><button type="button" class="btn btn-light" data-print>Cetak</button></div></form>
+<div class="panel p-0 table-responsive"><table class="table align-middle app-table mb-0"><thead><tr><th>No. Pembelian</th><th>Tanggal</th><th>Pemasok</th><th class="text-end">Item</th><th class="text-end">Total</th></tr></thead><tbody>
+{{range .Data.Rows}}<tr><td><a href="/pembelian/{{.ID}}">{{.No}}</a></td><td>{{tgl .Tanggal}}</td><td>{{.Pemasok}}</td><td class="text-end">{{.JumlahItem}}</td><td class="text-end">{{rp0 .Total}}</td></tr>{{else}}<tr><td colspan="5" class="text-center text-muted py-4">Tidak ada pembelian pada rentang ini.</td></tr>{{end}}
+<tr class="fw-bold"><td colspan="4">Total pembelian</td><td class="text-end">{{rp0 .Data.Total}}</td></tr></tbody></table></div>
+{{end}}
